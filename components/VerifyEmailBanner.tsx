@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { MailWarning, X } from "lucide-react";
 import { toast } from "sonner";
 import { resendVerificationEmail } from "@/lib/actions/verification.actions";
+import BusyLabel from "@/components/BusyLabel";
 
 /** Shown to signed-in users whose email address is not verified yet. */
 export default function VerifyEmailBanner({ email }: { email: string }) {
@@ -51,7 +52,7 @@ export default function VerifyEmailBanner({ email }: { email: string }) {
             aria-busy={pending}
             className="btn-secondary h-8"
           >
-            {pending ? "Sending…" : sent ? "Send again" : "Resend email"}
+            <BusyLabel busy={pending} busyText="Sending…">{sent ? "Send again" : "Resend email"}</BusyLabel>
           </button>
           <button
             type="button"

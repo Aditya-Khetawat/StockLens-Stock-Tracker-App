@@ -8,10 +8,14 @@ import { signInAsDemo } from "@/lib/actions/demo.actions";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import BusyLabel from "@/components/BusyLabel";
 
 const SignIn = () => {
   const router = useRouter();
   const [demoPending, startDemo] = useTransition();
+  // Keeps the button busy until the dashboard has loaded, not just until the
+  // credentials are accepted.
+  const [navPending, startNav] = useTransition();
 
   const openDemo = () =>
     startDemo(async () => {
@@ -34,7 +38,7 @@ const SignIn = () => {
   const onSubmit = async (data: SignInFormData) => {
     try {
       const result = await signInWithEmail(data);
-      if (result.success) router.push("/");
+      if (result.success) startNav(() => router.push("/"));
       else toast.error("Sign in failed", { description: result.error });
     } catch (e) {
       console.error(e);
@@ -43,6 +47,8 @@ const SignIn = () => {
       });
     }
   };
+
+  const signingIn = isSubmitting || navPending;
 
   return (
     <>
@@ -75,8 +81,13 @@ const SignIn = () => {
           validation={{ required: "Password is required", minLength: 8 }}
         />
 
-        <button type="submit" disabled={isSubmitting} className="btn-primary mt-2 h-11 w-full text-[0.9375rem]">
-          {isSubmitting ? "Signing in…" : "Sign in"}
+        <button
+          type="submit"
+          disabled={signingIn || demoPending}
+          aria-busy={signingIn}
+          className="btn-primary mt-2 h-11 w-full text-[0.9375rem]"
+        >
+          <BusyLabel busy={signingIn} busyText="Signing in…">Sign in</BusyLabel>
         </button>
 
         <div className="flex items-center gap-3 text-xs text-fg-subtle" aria-hidden="true">
@@ -89,10 +100,11 @@ const SignIn = () => {
           <button
             type="button"
             onClick={openDemo}
-            disabled={demoPending || isSubmitting}
+            disabled={demoPending || signingIn}
+            aria-busy={demoPending}
             className="btn-secondary h-11 w-full text-[0.9375rem]"
           >
-            {demoPending ? "Opening the demo…" : "Explore the demo account"}
+            <BusyLabel busy={demoPending} busyText="Opening the demo…">Explore the demo account</BusyLabel>
           </button>
           <p className="text-center text-xs text-fg-subtle">
             No sign-up needed. A shared account with real holdings, reset every night.

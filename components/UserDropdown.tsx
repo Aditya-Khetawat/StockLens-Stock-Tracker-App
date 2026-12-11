@@ -10,9 +10,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { ChevronDown, History, LogOut } from "lucide-react";
+import { ChevronDown, History, Loader2, LogOut } from "lucide-react";
 import { signOut } from "@/lib/actions/auth.actions";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
 const initials = (name: string) =>
   name
@@ -27,6 +28,7 @@ const UserDropdown = ({ user }: { user: User }) => {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [lastPathname, setLastPathname] = useState(pathname);
+  const [signingOut, startSignOut] = useTransition();
 
   // Close the menu after navigation (state adjusted during render, not in an effect).
   if (pathname !== lastPathname) {
@@ -34,9 +36,15 @@ const UserDropdown = ({ user }: { user: User }) => {
     setOpen(false);
   }
 
-  const handleSignOut = async () => {
-    await signOut();
-    router.push("/sign-in");
+  // The menu stays open with a spinner until the sign-in page has loaded.
+  const handleSignOut = (event: Event) => {
+    event.preventDefault();
+    if (signingOut) return;
+    startSignOut(async () => {
+      const result = await signOut();
+      if (result.success) router.push("/sign-in");
+      else toast.error(result.error);
+    });
   };
 
   return (
@@ -71,11 +79,17 @@ const UserDropdown = ({ user }: { user: User }) => {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem
-          onClick={handleSignOut}
-          className="cursor-pointer px-3 py-2 text-sm focus:bg-raised"
+          onSelect={handleSignOut}
+          disabled={signingOut}
+          aria-busy={signingOut}
+          className="cursor-pointer px-3 py-2 text-sm focus:bg-raised data-[disabled]:opacity-70"
         >
-          <LogOut className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
-          Sign out
+          {signingOut ? (
+            <Loader2 className="h-4 w-4 animate-spin text-fg-subtle" aria-hidden="true" />
+          ) : (
+            <LogOut className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+          )}
+          <span role={signingOut ? "status" : undefined}>{signingOut ? "Signing out…" : "Sign out"}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

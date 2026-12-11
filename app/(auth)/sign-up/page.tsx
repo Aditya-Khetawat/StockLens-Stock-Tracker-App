@@ -13,9 +13,13 @@ import FooterLink from "@/components/forms/FooterLink";
 import { signUpWithEmail } from "@/lib/actions/auth.actions";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useTransition } from "react";
+import BusyLabel from "@/components/BusyLabel";
 
 const SignUp = () => {
   const router = useRouter();
+  // Keeps the button busy until the dashboard has loaded.
+  const [navPending, startNav] = useTransition();
   const {
     register,
     handleSubmit,
@@ -38,7 +42,7 @@ const SignUp = () => {
     try {
       const result = await signUpWithEmail(data);
       if (result.success) {
-        router.push("/");
+        startNav(() => router.push("/"));
         return;
       }
 
@@ -53,6 +57,8 @@ const SignUp = () => {
       });
     }
   };
+
+  const creating = isSubmitting || navPending;
 
   return (
     <>
@@ -134,8 +140,13 @@ const SignUp = () => {
           required
         />
 
-        <button type="submit" disabled={isSubmitting} className="btn-primary mt-2 h-11 w-full text-[0.9375rem]">
-          {isSubmitting ? "Creating your account…" : "Create account"}
+        <button
+          type="submit"
+          disabled={creating}
+          aria-busy={creating}
+          className="btn-primary mt-2 h-11 w-full text-[0.9375rem]"
+        >
+          <BusyLabel busy={creating} busyText="Creating your account…">Create account</BusyLabel>
         </button>
 
         <FooterLink
