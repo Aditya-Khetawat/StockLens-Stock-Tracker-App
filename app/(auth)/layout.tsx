@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import Logo from "@/components/Logo";
 import { redirect } from "next/navigation";
 import { Activity, DatabaseZap, Sparkles } from "lucide-react";
 import { getSessionUser } from "@/lib/better-auth/session";
@@ -29,7 +30,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
     <main className="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <section className="flex flex-col px-6 py-8 sm:px-10 lg:px-14 xl:px-20">
         <Link href="/" aria-label="StockLens" className="w-fit">
-          <Image src="/assets/icons/logo.svg" alt="StockLens" width={140} height={32} priority className="h-8 w-auto" />
+          <Logo className="text-2xl" />
         </Link>
         <div className="flex flex-1 items-center py-10">
           <div className="w-full max-w-[420px]">{children}</div>

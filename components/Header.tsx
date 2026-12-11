@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import Logo from "@/components/Logo";
 import { Suspense } from "react";
 import NavItems from "@/components/NavItems";
 import UserDropdown from "@/components/UserDropdown";
@@ -13,14 +13,7 @@ const Header = ({ user }: { user: User }) => {
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70">
       <div className="container flex h-14 items-stretch gap-4 lg:gap-8">
         <Link href="/" aria-label="StockLens dashboard" className="flex shrink-0 items-center">
-          <Image
-            src="/assets/icons/logo.svg"
-            alt="StockLens"
-            width={140}
-            height={32}
-            priority
-            className="h-7 w-auto"
-          />
+          <Logo className="text-[1.375rem]" />
         </Link>
 
         <nav aria-label="Main" className="hidden md:flex">

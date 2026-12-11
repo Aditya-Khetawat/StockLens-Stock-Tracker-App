@@ -15,6 +15,6 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Public: APIs, assets, auth pages, the landing page and link-preview images.
-    "/((?!api|_next/static|_next/image|favicon.ico|sign-in|sign-up|assets|landing|opengraph-image).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|sign-in|sign-up|assets|landing|opengraph-image).*)",
   ],
 };

@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="./public/assets/icons/logo.svg" alt="StockLens" height="44" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./public/assets/images/logo-on-dark.png" />
+  <img src="./public/assets/images/logo-on-light.png" alt="StockLens" height="44" />
+</picture>
 
 ### Practise investing with real market prices
 

@@ -16,6 +16,7 @@ import {
   Timer,
 } from "lucide-react";
 import DemoButton from "@/components/landing/DemoButton";
+import Logo from "@/components/Logo";
 import ChangeText from "@/components/ChangeText";
 import ConcentrationMeter from "@/components/ConcentrationMeter";
 import { concentrationLevel } from "@/lib/portfolio/concentration";
@@ -290,7 +291,7 @@ export default async function Landing() {
       <footer className="border-t border-line">
         <div className="container flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-2">
-            <Image src="/assets/icons/logo.svg" alt="StockLens" width={140} height={32} className="h-6 w-auto self-start" />
+            <Logo className="self-start text-lg" />
             <p className="text-xs text-fg-subtle">
               Paper trading only. No real money is involved. Market data from Finnhub and TradingView.
             </p>
@@ -311,7 +312,7 @@ function LandingNav() {
     <header className="sticky top-0 z-40 border-b border-line/70 bg-canvas/75 backdrop-blur-xl">
       <div className="container flex h-16 items-center gap-8">
         <Link href="/" aria-label="StockLens home" className="shrink-0">
-          <Image src="/assets/icons/logo.svg" alt="StockLens" width={140} height={32} priority className="h-7 w-auto" />
+          <Logo className="text-[1.375rem]" />
         </Link>
         <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-fg-subtle md:flex">
           <a href="#product" className="transition-colors hover:text-fg">Product</a>

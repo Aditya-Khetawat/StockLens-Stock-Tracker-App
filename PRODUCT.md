@@ -33,7 +33,7 @@ Not a toy simulator: every order is priced live from Finnhub and settled in a Mo
 
 ## Brand Commitments
 
-- Name: **StockLens**, with the existing logo (`public/assets/icons/logo.svg`, `app/favicon.ico`) and images in `public/assets/images/` kept.
+- Name: **StockLens**, with a two-colour mark (gold bars, one light trend line) set beside a Geist wordmark (`components/Logo.tsx`); the favicon and app icon put the same mark on a gold tile (`app/icon.svg`, `app/favicon.ico`, `app/apple-icon.png`).
 - Dark theme with the original palette (canvas #050505, surface #141414, raised #212328, lines #30333a, gold #e8ba40, green gains, #ff495b losses). The look should feel sleek, high-agency and professional, at the craft level of Linear, Stripe, Ramp, Robinhood and Bloomberg without copying any of them.
 - Voice: plain and honest. "Paper trading only. No real money is involved." must stay visible where people sign up.
 

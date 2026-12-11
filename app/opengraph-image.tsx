@@ -21,11 +21,13 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 56 }}>
-            {[24, 40, 32, 56].map((h, i) => (
-              <div key={i} style={{ width: 12, height: h, borderRadius: 3, background: "#e8ba40" }} />
+          <svg width="60" height="60" viewBox="0 0 32 32">
+            {[[3, 21, 8], [10, 16, 13], [17, 11, 18], [24, 5, 24]].map(([x, y, h]) => (
+              <rect key={x} x={x} y={y} width="5" height={h} rx="1.4" fill="#e8ba40" />
             ))}
-          </div>
+            <polyline points="2,23 10,16.5 17,19.5 29.5,7" fill="none" stroke="#050505" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+            <polyline points="2,23 10,16.5 17,19.5 29.5,7" fill="none" stroke="#f3f4f6" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <div style={{ fontSize: 48, fontWeight: 700, letterSpacing: -1 }}>StockLens</div>
         </div>
 
