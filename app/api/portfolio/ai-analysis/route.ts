@@ -163,6 +163,14 @@ ${snapshotJson}`;
     return NextResponse.json({
       ...parsed,
       concentrationRiskLevel: snapshot.concentrationRiskLevel,
+      // The figures the review was written from, so the page can show them beside it.
+      basis: {
+        cashAllocationPct: snapshot.cashAllocationPct,
+        largestPosition: snapshot.largestPosition,
+        sectorBreakdown: snapshot.sectorBreakdown,
+        riskHistoryDays: snapshot.riskHistoryDays,
+        riskHistoryDaysRequired: snapshot.riskHistoryDaysRequired,
+      },
     });
   } catch (error) {
     console.error("Error in /api/portfolio/ai-analysis:", error);

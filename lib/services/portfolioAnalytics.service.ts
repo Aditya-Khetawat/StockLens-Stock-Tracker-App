@@ -4,6 +4,7 @@ import { getUserPortfolio } from "@/lib/services/portfolio.service";
 import { getEquitySnapshots } from "@/lib/services/equitySnapshot.service";
 import { getCompanyProfile } from "@/lib/finnhub/client";
 import { computeRiskMetrics, MIN_RETURNS_FOR_RISK } from "@/lib/portfolio/metrics";
+import { concentrationLevel, type ConcentrationLevel } from "@/lib/portfolio/concentration";
 
 interface SectorAllocation {
   sector: string;
@@ -21,7 +22,7 @@ export interface PortfolioSnapshot {
   displayTotalReturnPct: string;
   cashAllocationPct: number;
   largestPosition: LargestPosition | null;
-  concentrationRiskLevel: "LOW" | "MEDIUM" | "HIGH";
+  concentrationRiskLevel: ConcentrationLevel;
   sectorBreakdown: SectorAllocation[];
   /** Annualized, from daily snapshots. Null until enough history exists. */
   volatility: number | null;
@@ -68,9 +69,7 @@ export async function buildPortfolioSnapshot(userId: string): Promise<PortfolioS
     largestPosition = { symbol: largest.symbol, allocationPct: pct(largest.marketValue, totalEquity) };
   }
 
-  const topAllocation = largestPosition?.allocationPct ?? 0;
-  const concentrationRiskLevel: "LOW" | "MEDIUM" | "HIGH" =
-    topAllocation > 40 ? "HIGH" : topAllocation > 25 ? "MEDIUM" : "LOW";
+  const concentrationRiskLevel = concentrationLevel(largestPosition?.allocationPct ?? 0);
 
   const sectorValues = new Map<string, number>();
   const sectors = await Promise.all(positions.map((p) => getSymbolSector(p.symbol)));
