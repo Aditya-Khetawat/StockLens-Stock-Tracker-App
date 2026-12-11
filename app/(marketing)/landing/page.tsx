@@ -5,15 +5,20 @@ import {
   BookOpenCheck,
   ChartPie,
   DatabaseZap,
+  FileText,
   GitBranch,
   LineChart,
+  ListChecks,
   Receipt,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Timer,
 } from "lucide-react";
 import DemoButton from "@/components/landing/DemoButton";
 import ChangeText from "@/components/ChangeText";
+import ConcentrationMeter from "@/components/ConcentrationMeter";
+import { concentrationLevel } from "@/lib/portfolio/concentration";
 import { getLandingData, type LandingDemo } from "@/lib/services/landing.service";
 import { formatUsd } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -115,7 +120,7 @@ export default async function Landing() {
 
         {/* ── Product ──────────────────────────────────────────────────── */}
         <section id="product" aria-labelledby="product-heading" className="scroll-mt-20 border-b border-line">
-          <div className="container flex flex-col gap-24 py-24 lg:gap-32 lg:py-32">
+          <div className="container flex flex-col gap-16 py-20 lg:gap-24 lg:py-28">
             <div className="reveal max-w-2xl">
               <h2 id="product-heading" className="text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-[2.5rem] sm:leading-[1.1]">
                 Everything a brokerage shows you. None of the risk.
@@ -146,14 +151,14 @@ export default async function Landing() {
               title="An AI analyst, on demand"
               body="One click asks Gemini for a structured review of your live portfolio: a summary, concentration risk, diversification across sectors, and what to look at next. When there is not enough history for a metric, it says so instead of inventing one."
               points={["Built from your actual positions", "Risk, diversification and next steps", "Educational, never financial advice"]}
-              visual={<AIVisual />}
+              visual={<AIVisual demo={demo} />}
             />
           </div>
         </section>
 
         {/* ── How it works ─────────────────────────────────────────────── */}
         <section id="how" aria-labelledby="how-heading" className="scroll-mt-20 border-b border-line bg-surface/40">
-          <div className="container py-24">
+          <div className="container py-20 lg:py-24">
             <h2 id="how-heading" className="reveal text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-[2.5rem]">
               From zero to your first trade in a minute
             </h2>
@@ -177,7 +182,7 @@ export default async function Landing() {
 
         {/* ── Under the hood ───────────────────────────────────────────── */}
         <section id="engineering" aria-labelledby="eng-heading" className="scroll-mt-20 border-b border-line">
-          <div className="container grid gap-12 py-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+          <div className="container grid gap-12 py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20 lg:py-24">
             <div className="reveal flex flex-col gap-4">
               <h2 id="eng-heading" className="text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-[2.5rem] sm:leading-[1.1]">
                 Built like a real brokerage
@@ -221,10 +226,25 @@ export default async function Landing() {
 
         {/* ── FAQ ──────────────────────────────────────────────────────── */}
         <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-20 border-b border-line">
-          <div className="container grid gap-10 py-24 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
-            <h2 id="faq-heading" className="reveal text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-[2.5rem]">
-              Questions
-            </h2>
+          <div className="container grid gap-10 py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20 lg:py-24">
+            <div className="reveal flex flex-col gap-4">
+              <h2 id="faq-heading" className="text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-[2.5rem]">
+                Questions
+              </h2>
+              <p className="max-w-sm text-[0.9375rem] leading-relaxed text-fg-muted">
+                The quickest answer is usually the demo itself. For how it is built, the architecture notes and the
+                threat model are in the repository.
+              </p>
+              <a
+                href={`${REPO}/blob/main/docs/architecture.md`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-brand hover:text-brand-bright"
+              >
+                Read the architecture notes
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
             <div className="reveal flex flex-col">
               {[
                 ["Is any real money involved?", "No. StockLens is paper trading only. Every account starts with $100,000 in virtual cash, and nothing you do here touches a real brokerage."],
@@ -251,7 +271,7 @@ export default async function Landing() {
         </section>
 
         {/* ── Closing call ─────────────────────────────────────────────── */}
-        <section className="container py-24 text-center lg:py-32">
+        <section className="container py-20 text-center lg:py-28">
           <div className="reveal mx-auto flex max-w-2xl flex-col items-center gap-6">
             <h2 className="text-4xl font-semibold tracking-[-0.035em] text-fg sm:text-5xl">
               Make your first trade before your coffee cools.
@@ -535,50 +555,81 @@ function AllocationVisual({ demo }: { demo: LandingDemo }) {
   );
 }
 
-function AIVisual() {
+function AIVisual({ demo }: { demo: LandingDemo | null }) {
+  const largest = demo?.positions.reduce<LandingDemo["positions"][number] | null>(
+    (a, b) => (a && a.marketValue >= b.marketValue ? a : b),
+    null,
+  );
+  const share = (value: number) => (demo && demo.totalEquity > 0 ? (value / demo.totalEquity) * 100 : 0);
+  const writes = [
+    [FileText, "Summary", "The account in two or three sentences"],
+    [ShieldAlert, "Risk", "Concentration, volatility and cash exposure"],
+    [ChartPie, "Diversification", "Sectors and single-position weight"],
+    [ListChecks, "Worth considering", "A few things to look at next"],
+  ] as const;
+
   return (
     <figure className="sheet overflow-hidden shadow-[var(--shadow-pop)]">
-      <div className="flex items-center gap-2.5 border-b border-line px-5 py-3.5" aria-hidden="true">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand/12 text-brand">
-          <Sparkles className="h-4 w-4" />
+      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+        <span className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand/12 text-brand">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span className="text-[0.9375rem] font-semibold text-fg">AI portfolio review</span>
         </span>
-        <span className="text-[0.9375rem] font-semibold text-fg">AI portfolio review</span>
+        <span className="text-xs text-fg-subtle">Written by Gemini</span>
       </div>
-      <div className="flex flex-col gap-5 p-5" aria-hidden="true">
-        <div className="flex flex-col gap-2">
-          <span className="h-3 w-full rounded bg-raised" />
-          <span className="h-3 w-11/12 rounded bg-raised" />
-          <span className="h-3 w-3/5 rounded bg-raised" />
-        </div>
-        <div>
-          <p className="caption">Concentration risk</p>
-          <div className="mt-2 flex gap-1">
-            <span className="h-1.5 flex-1 rounded-full bg-warning" />
-            <span className="h-1.5 flex-1 rounded-full bg-warning" />
-            <span className="h-1.5 flex-1 rounded-full bg-raised" />
+
+      {demo && largest && (
+        <div className="grid gap-5 p-5 sm:grid-cols-[minmax(0,1fr)_11rem] sm:gap-8">
+          <div>
+            <p className="caption">Figures it reads</p>
+            <dl className="mt-3 grid grid-cols-3 gap-4">
+              <div>
+                <dt className="text-xs text-fg-subtle">Cash</dt>
+                <dd className="figure mt-1 text-lg font-semibold text-fg">{share(demo.cash).toFixed(1)}%</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-fg-subtle">Largest</dt>
+                <dd className="mt-1 flex items-baseline gap-1.5">
+                  <span className="font-mono text-base font-semibold text-fg">{largest.symbol}</span>
+                  <span className="figure text-xs text-fg-muted">{share(largest.marketValue).toFixed(1)}%</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-fg-subtle">Holdings</dt>
+                <dd className="figure mt-1 text-lg font-semibold text-fg">{demo.positions.length}</dd>
+              </div>
+            </dl>
           </div>
+          <ConcentrationMeter
+            level={concentrationLevel(share(largest.marketValue))}
+            className="max-sm:border-t max-sm:border-line max-sm:pt-4"
+          />
         </div>
-        <div className="grid grid-cols-2 gap-4">
-          {["Risk", "Diversification"].map((t) => (
-            <div key={t} className="flex flex-col gap-2 rounded-lg border border-line p-3">
-              <p className="caption">{t}</p>
-              <span className="h-2.5 w-full rounded bg-raised" />
-              <span className="h-2.5 w-4/5 rounded bg-raised" />
-            </div>
+      )}
+
+      <div className={cn(demo && largest && "border-t border-line")}>
+        <p className="caption px-5 pt-4">What it writes</p>
+        <ul className="flex flex-col divide-y divide-line px-5 pt-1 pb-2">
+          {writes.map(([Icon, title, body]) => (
+            <li key={title} className="flex items-start gap-3 py-3 sm:items-center">
+              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-fg-muted sm:mt-0" aria-hidden="true" />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                <span className="text-sm font-medium text-fg">{title}</span>
+                <span className="text-[0.8125rem] text-fg-subtle sm:text-right">{body}</span>
+              </span>
+            </li>
           ))}
-        </div>
-        <div className="flex flex-col gap-2">
-          <p className="caption">Worth considering</p>
-          {[1, 2].map((n) => (
-            <div key={n} className="flex items-center gap-3">
-              <span className="figure flex h-5 w-5 items-center justify-center rounded-md bg-raised text-xs font-semibold text-fg-muted">{n}</span>
-              <span className="h-2.5 flex-1 rounded bg-raised" />
-            </div>
-          ))}
-        </div>
+        </ul>
       </div>
+
       <figcaption className="border-t border-line px-5 py-2.5 text-xs text-fg-subtle">
-        The review&apos;s layout. Its content is written by Gemini from your own positions.
+        {demo
+          ? demo.live
+            ? "Figures from the shared demo account, right now."
+            : "Figures from the demo account's starting holdings at today's prices."
+          : "The review's sections. Its content is written by Gemini from your own positions."}
       </figcaption>
     </figure>
   );
